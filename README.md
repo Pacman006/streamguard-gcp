@@ -1,5 +1,9 @@
 # StreamGuard GCP | Customer case study
 
+[Download the three-minute demo (MP4)](https://github.com/Pacman006/streamguard-gcp/releases/download/v0.1.0/streamguard-demo.mp4)
+
+The video shows local ingestion, schema-drift quarantine and replay, followed by a live BigQuery Sandbox query and verified teardown.
+
 ## Executive summary
 
 A synthetic commerce platform receives order events from two external partners. A change in Partner B’s serialization turns integer cents into a decimal string. StreamGuard isolates those records for correction, while Partner A can keep submitting orders. A second scenario shows how a stale signing key leads to a 401 before any event is published.
