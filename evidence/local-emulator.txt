@@ -1,0 +1,75 @@
+{"status":"ok"}
+Baseline load
+
+
+  █ THRESHOLDS
+
+    partner_a_success
+    ✓ 'rate==1' rate=100.00%
+
+    partner_b_expected_routing
+    ✓ 'rate==1' rate=100.00%
+
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    partner_a_success..............: 100.00% 6 out of 6
+    partner_b_expected_routing.....: 100.00% 6 out of 6
+
+    HTTP
+    http_req_duration..............: avg=33.59ms min=23.18ms med=27.82ms max=67.19ms  p(90)=63.64ms  p(95)=67.19ms
+      { expected_response:true }...: avg=33.59ms min=23.18ms med=27.82ms max=67.19ms  p(90)=63.64ms  p(95)=67.19ms
+    http_req_failed................: 0.00%   0 out of 12
+    http_reqs......................: 12      53.625725/s
+
+    EXECUTION
+    iteration_duration.............: avg=74.42ms min=49.74ms med=60.97ms max=111.97ms p(90)=111.97ms p(95)=111.97ms
+    iterations.....................: 6       26.812862/s
+
+    NETWORK
+    data_received..................: 2.0 kB  8.8 kB/s
+    data_sent......................: 5.1 kB  23 kB/s
+
+
+
+Partner B drift
+
+
+  █ THRESHOLDS
+
+    partner_a_success
+    ✓ 'rate==1' rate=100.00%
+
+    partner_b_expected_routing
+    ✓ 'rate==1' rate=100.00%
+
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    partner_a_success..............: 100.00% 6 out of 6
+    partner_b_expected_routing.....: 100.00% 6 out of 6
+
+    HTTP
+    http_req_duration..............: avg=23ms    min=21.16ms med=23.19ms max=24.6ms  p(90)=24.55ms p(95)=24.6ms
+      { expected_response:true }...: avg=23ms    min=21.16ms med=23.19ms max=24.6ms  p(90)=24.55ms p(95)=24.6ms
+    http_req_failed................: 0.00%   0 out of 12
+    http_reqs......................: 12      83.141358/s
+
+    EXECUTION
+    iteration_duration.............: avg=47.83ms min=47.26ms med=47.82ms max=48.44ms p(90)=48.26ms p(95)=48.35ms
+    iterations.....................: 6       41.570679/s
+
+    NETWORK
+    data_received..................: 2.2 kB  15 kB/s
+    data_sent......................: 5.1 kB  35 kB/s
+
+
+
+Persistence verified: 12 baseline orders, 6 unaffected Partner A incident orders, and 6 quarantined Partner B events.
+Record validates
+Published replay as Pub/Sub message 25
+Published replay as Pub/Sub message 26
+Verified duplicate replay produces one corrected Partner B row at 1999 cents.
+Verified raw processor delivery failure was forwarded to quarantine (27).

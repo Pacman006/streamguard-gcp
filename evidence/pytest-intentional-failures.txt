@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.1, pluggy-1.7.0 -- <repository>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repository>
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+tests/unit/test_incident_failures.py::test_partner_b_schema_drift_strict_contract_fails FAILED [ 50%]
+tests/unit/test_incident_failures.py::test_partner_a_hmac_signature_mismatch_fails FAILED [100%]
+
+================================== FAILURES ===================================
+______________ test_partner_b_schema_drift_strict_contract_fails ______________
+
+gateway = (<function gateway.<locals>.send at 0x0000016F628644A0>, [('partner-events-dlq', {'kind': 'ingest_quarantine', 'partne...yload_sha256': '9c39272a292c4c69bc91dc4d330029002dad78e761222154689124c33daf25c1', ...}, {'partner_id': 'partner-b'})])
+
+    def test_partner_b_schema_drift_strict_contract_fails(gateway):
+        send, _ = gateway
+        response = send(order("partner-b", amount_cents="1999.00"), "partner-b")
+>       assert (response.status_code, response.json()["routed_to"]) == (200, "raw")
+E       AssertionError: assert (202, 'dlq') == (200, 'raw')
+E
+E         At index 0 diff: 202 != 200
+E
+E         Full diff:
+E           (
+E         -     200,
+E         ?       ^...
+E
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+tests\unit\test_incident_failures.py:7: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"severity": "WARNING", "message": "schema_drift", "partner_id": "partner-b"}
+________________ test_partner_a_hmac_signature_mismatch_fails _________________
+
+gateway = (<function gateway.<locals>.send at 0x0000016F628B1A80>, [])
+
+    def test_partner_a_hmac_signature_mismatch_fails(gateway):
+        send, _ = gateway
+        response = send(order(), key="streamguard-demo-retired-partner-a-only")
+>       assert response.status_code == 200
+E       assert 401 == 200
+E        +  where 401 = <Response [401 Unauthorized]>.status_code
+
+tests\unit\test_incident_failures.py:13: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"severity": "WARNING", "message": "signature_rejected", "partner_id": "partner-a"}
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  <repository>\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/test_incident_failures.py::test_partner_b_schema_drift_strict_contract_fails
+FAILED tests/unit/test_incident_failures.py::test_partner_a_hmac_signature_mismatch_fails
+======================== 2 failed, 1 warning in 1.05s =========================

@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.1, pluggy-1.7.0 -- <repository>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <repository>
+plugins: anyio-4.16.0
+collecting ... collected 6 items
+
+tests/unit/test_hmac_and_schema.py::test_valid_ingestion_publishes_raw PASSED [ 16%]
+tests/unit/test_hmac_and_schema.py::test_drift_routes_to_dlq_and_replay_recovers PASSED [ 33%]
+tests/unit/test_hmac_and_schema.py::test_bad_signature_and_cross_partner_payload_are_rejected PASSED [ 50%]
+tests/unit/test_hmac_and_schema.py::test_malformed_payload_stores_fingerprint_without_body PASSED [ 66%]
+tests/unit/test_hmac_and_schema.py::test_dlq_masks_nested_pii_and_deduplicates_object PASSED [ 83%]
+tests/unit/test_hmac_and_schema.py::test_processor_deduplicates_concurrent_deliveries PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:37
+  <repository>\.venv\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 6 passed, 1 warning in 1.73s =========================
