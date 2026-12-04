@@ -66,6 +66,25 @@ make inject-schema-drift
 
 On Windows, use `py -3.12 -m venv .venv` if the launcher registers Python 3.12, and run `.venv\Scripts\python.exe -m pytest tests/unit/test_hmac_and_schema.py -v` from PowerShell. Use the repository root for Compose and Make. If port 8080 is occupied, `export STREAMGUARD_PORT=18080` for both Compose and k6. See [RB-001](runbooks/RB-001-schema-drift.md) for inspecting and replaying a quarantined event and [RB-002](runbooks/RB-002-hmac-rotation.md) for reproducing signature rejection and rotating keys.
 
+## Demo without billing
+
+Use an existing Google Cloud project with billing disabled and the BigQuery API enabled. The authenticated identity needs permission to read the project's billing status, create and delete BigQuery datasets, and run BigQuery jobs. Install the test requirements for the BigQuery client, then authenticate locally with Application Default Credentials.
+
+```bash
+gcloud auth application-default login
+make sandbox-demo SANDBOX_PROJECT="$GOOGLE_CLOUD_PROJECT"
+```
+
+From PowerShell, with the repository's Python 3.12 virtual environment:
+
+```powershell
+& ./.venv/Scripts/python.exe -u scripts/sandbox_demo.py --project $env:GOOGLE_CLOUD_PROJECT
+```
+
+Set `GOOGLE_CLOUD_PROJECT` to the actual project ID before running the command. The script verifies that billing is disabled before it starts Compose. It uses loopback port 18081 by default. Pass `--port` to the Python command if that port is in use.
+
+The demo isolates Partner B's signed schema drift in the local emulator, rejects an invalid signature, and replays the corrected order twice to verify deduplication. It then batch-loads the two synthetic orders into a temporary BigQuery Sandbox table in us-central1 and queries one row per partner. It deletes the temporary dataset and the demo's Compose resources on exit. The full Cloud Run deployment uses a billing-enabled project. [BigQuery Sandbox limits](https://docs.cloud.google.com/bigquery/docs/sandbox)
+
 ## Deploy to Google Cloud
 
 From the repository root, use an authenticated gcloud and Terraform deployment identity with permission to enable APIs, create resources and bindings, and act as the four service accounts. Set `GOOGLE_CLOUD_PROJECT` to your billing-enabled pilot project. The first command set creates a regional image repository outside the application Terraform stack. Run it once per project.
@@ -116,6 +135,7 @@ After Terraform creates the secret, add the initial key JSON using the command i
 | Two intentionally wrong expectations | [Incident pytest suite](evidence/pytest-intentional-failures.txt) |
 | Infrastructure formatting and provider schema | [Terraform evidence](evidence/terraform-validation.txt) |
 | Compose, k6 and replay | [Local emulator evidence](evidence/local-emulator.txt) |
+| No-billing demo and teardown | [BigQuery Sandbox evidence](evidence/bigquery-sandbox.txt) |
 
 Standard CI runs the passing suite, Terraform checks and a Trivy filesystem scan for configuration and secrets. Run `make test-failures` separately to reproduce the incorrect expectations. Pytest exits 1 when both incident assertions demonstrate the expected 202 and 401 responses.
 
@@ -125,7 +145,8 @@ Standard CI runs the passing suite, Terraform checks and a Trivy filesystem scan
 | --- | --- | --- |
 | Request isolation | k6 verified 12 baseline accepts and, during drift, 6 Partner A accepts and 6 Partner B quarantines. Pytest showed stale-key rejection | Cloud deployment pending |
 | Quarantine and replay | The emulator persisted 6 Partner B quarantine objects and a separately forwarded raw delivery failure. Pytest checks nested redaction and coercion | GCS lifecycle, OIDC delivery and operator replay pending |
-| Idempotency | Two replays of the same Partner B event produced one corrected JSONL row | BigQuery persistence, retries and query costs pending |
+| Idempotency | Two replays of the same Partner B event produced one corrected JSONL row | Streaming persistence and BigQuery retries pending |
+| No-billing batch analytics | Two synthetic orders were exported from the local sink | BigQuery Sandbox in us-central1 returned one order per partner, with 1,200 and 1,999 cents respectively. The temporary dataset was deleted and returned HTTP 404 |
 
 ## Lessons learned
 

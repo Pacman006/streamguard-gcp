@@ -1,0 +1,13 @@
+Verified no-billing demo output, with project and dataset IDs redacted.
+make sandbox-demo SANDBOX_PROJECT=<practice-project>
+
+Verified billing is disabled for <practice-project>.
+Local gateway verified: 200/raw, 202/DLQ and 401 for an invalid signature.
+Record validates
+Published replay as Pub/Sub message 3
+Published replay as Pub/Sub message 4
+Local replay verified: two publishes produced one corrected Partner B order.
+Created temporary sandbox dataset <practice-project>.<temporary-dataset>.
+Live BigQuery Sandbox verified in us-central1: [{"partner_id": "partner-a", "orders": 1, "total_cents": 1200}, {"partner_id": "partner-b", "orders": 1, "total_cents": 1999}]
+Teardown verified: <temporary-dataset> returned 404.
+Teardown verified: no demo containers, networks or volumes remain.

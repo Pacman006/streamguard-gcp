@@ -1,7 +1,7 @@
 PYTHON ?= python
 TF_DIR := terraform/envs/dev
 
-.PHONY: local-up local-down test test-failures baseline-load inject-schema-drift replay tf-validate tf-plan
+.PHONY: local-up local-down test test-failures baseline-load inject-schema-drift replay tf-validate tf-plan sandbox-demo
 local-up:
 	docker compose up --build -d
 local-down:
@@ -23,3 +23,5 @@ tf-validate:
 tf-plan:
 	terraform -chdir=$(TF_DIR) init -input=false
 	terraform -chdir=$(TF_DIR) plan -input=false
+sandbox-demo:
+	$(PYTHON) -u scripts/sandbox_demo.py --project "$(SANDBOX_PROJECT)"
